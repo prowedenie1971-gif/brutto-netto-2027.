@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Brutto-Netto Rechner 2027</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; background: #0f172a; color: #f8fafc; margin: 0; padding: 20px; }
+  .card { max-width: 720px; margin: 0 auto; background: #1e293b; border-radius: 12px; padding: 24px; border: 1px solid #334155; }
+  h1 { margin-top: 0; font-size: 1.4rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  label { display: block; font-size: 0.85rem; color: #cbd5e1; margin-bottom: 4px; }
+  input, select { width: 100%; box-sizing: border-box; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569; background: #0f172a; color: #f8fafc; }
+  .out { background: #0f172a; border: 1px solid #38bdf8; border-radius: 10px; padding: 16px; margin-top: 16px; }
+  .netto { font-size: 1.8rem; font-weight: 700; color: #38bdf8; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Brutto-Netto-Rechner 2027 (Paket-Basis)</h1>
+  <div class="grid">
+    <div><label>Monatsbrutto (€)</label><input id="brutto" type="number" value="4500" step="50"></div>
+    <div><label>Steuerklasse</label>
+      <select id="sk"><option value="1">Klasse I</option><option value="3">Klasse III</option><option value="4">Klasse IV</option><option value="5">Klasse V</option></select>
+    </div>
+    <div><label>GdB (Behinderung)</label>
+      <select id="gdb"><option value="0">Kein GdB (0 €)</option><option value="20">GdB 20 (384 €)</option><option value="30">GdB 30 (620 €)</option><option value="50">GdB 50 (1.140 €)</option><option value="80">GdB 80 (1.860 €)</option><option value="100">GdB 100 (2.840 €)</option></select>
+    </div>
+    <div><label>Kinder (PV-Abschlag)</label><input id="kinder" type="number" value="0" min="0" max="10"></div>
+  </div>
+  <div class="out">
+    <div>Geschätztes Monatsnetto (Richtwert 2027)</div>
+    <div class="netto" id="netto">—</div>
+  </div>
+</div>
+<script>
+const gdbMap = {0:0, 20:384, 30:620, 50:1140, 80:1860, 100:2840};
+function calc() {
+  const b = Math.max(0, Number(document.getElementById('brutto').value) || 0);
+  const sk = Number(document.getElementById('sk').value);
+  const gdbAnnual = gdbMap[Number(document.getElementById('gdb').value)] || 0;
+  const kinder = Math.max(0, Number(document.getElementById('kinder').value) || 0);
+  const svRate = sk === 5 ? 0.215 : 0.208;
+  const sv = b * Math.min(svRate, 0.23);
+  const taxRate = sk === 3 ? 0.11 : (sk === 5 ? 0.29 : 0.18);
+  const annualTaxBase = Math.max(0, (b - sv) * 12 - 1230 - gdbAnnual - (kinder * 3000));
+  const estTax = (annualTaxBase * taxRate) / 12;
+  const net = Math.max(0, b - sv - estTax);
+  document.getElementById('netto').textContent = net.toLocaleString('de-DE', {style:'currency', currency:'EUR'});
+}
+['brutto','sk','gdb','kinder'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
